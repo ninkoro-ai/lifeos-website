@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>LifeOS — AI 健身执行 Agent</title>
+<style>
+  :root {
+    --bg: #060912;
+    --bg-2: #0a1020;
+    --ink: #e8eefc;
+    --ink-dim: #9fb0d0;
+    --cyan: #22d3ee;
+    --purple: #a855f7;
+    --pink: #ec4899;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --line: rgba(120, 160, 230, 0.16);
+    --glass: rgba(18, 28, 52, 0.55);
+    --glow-cyan: 0 0 32px rgba(34, 211, 238, 0.35);
+    --glow-purple: 0 0 32px rgba(168, 85, 247, 0.35);
+    --radius: 18px;
+    --maxw: 1140px;
+    --mx: 50%; --my: 50%;
+    --mx2: 50%; --my2: 50%;
+    font-synthesis: none;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -20%;
+    z-index: -2;
+    background:
+      radial-gradient(45% 45% at var(--mx) var(--my), rgba(34, 211, 238, 0.22), transparent 62%),
+      radial-gradient(50% 50% at var(--mx2) var(--my2), rgba(168, 85, 247, 0.20), transparent 62%),
+      radial-gradient(55% 55% at calc(100% - var(--mx)) calc(100% - var(--my)), rgba(236, 72, 153, 0.15), transparent 60%),
+      var(--bg);
+    filter: blur(8px);
+    animation: drift 22s ease-in-out infinite alternate;
+    transition: background-position 0.1s ease-out;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgba(120,160,230,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120,160,230,0.05) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: radial-gradient(circle at 50% 30%, black, transparent 78%);
+  }
+  @keyframes drift {
+    0%   { transform: translate3d(0,0,0) scale(1); }
+    100% { transform: translate3d(2%, -2%, 0) scale(1.08); }
+  }
+
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 22px; }
+  a { color: inherit; text-decoration: none; }
+
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px);
+    background: rgba(6, 9, 18, 0.55);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .3px; font-size: 19px; }
+  .brand .dot {
+    width: 26px; height: 26px; border-radius: 8px;
+    background: conic-gradient(from 200deg, var(--cyan), var(--purple), var(--pink), var(--cyan));
+    box-shadow: var(--glow-cyan);
+  }
+  .nav-links { display: flex; gap: 22px; font-size: 14px; color: var(--ink-dim); }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-cta-wrap { position: relative; }
+  .nav-cta {
+    padding: 9px 18px; border-radius: 999px; font-size: 14px; font-weight: 600;
+    background: linear-gradient(120deg, var(--cyan), var(--purple));
+    color: #06121a; box-shadow: var(--glow-cyan); display: inline-block; cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 0 36px rgba(34, 211, 238, .55); }
+  .nav-cta-wrap .dl-card {
+    position: absolute; top: calc(100% + 12px); right: 0; width: 240px;
+    background: var(--glass); border: 1px solid var(--line); border-radius: 16px;
+    backdrop-filter: blur(16px); padding: 8px;
+    opacity: 0; transform: translateY(-8px); pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+    box-shadow: 0 20px 45px rgba(0,0,0,.45);
+  }
+  .nav-cta-wrap:hover .dl-card,
+  .nav-cta-wrap:focus-within .dl-card {
+    opacity: 1; transform: translateY(0); pointer-events: auto;
+  }
+  .nav-cta-wrap .dl-card::before {
+    content: ""; position: absolute; top: -6px; right: 34px; width: 12px; height: 12px;
+    background: var(--glass); border-left: 1px solid var(--line); border-top: 1px solid var(--line);
+    transform: rotate(45deg);
+  }
+  .dl-card .plat {
+    display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px;
+    color: var(--ink); transition: background .2s;
+  }
+  .dl-card .plat:hover { background: rgba(255,255,255,.06); }
+  .dl-card .plat svg { width: 22px; height: 22px; flex: none; color: var(--cyan); }
+  .dl-card .plat .p-name { font-size: 14px; font-weight: 600; }
+  .dl-card .plat .p-tag { font-size: 12px; color: var(--ink-dim); }
+  @media (max-width: 800px) { .nav-cta-wrap { display: none; } }
+  @media (max-width: 800px) { .nav-links { display: none; } }
+
+  .hero {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 100px 0 60px; position: relative;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 17px; border-radius: 999px; font-size: 13px;
+    border: 1px solid var(--line); background: var(--glass); color: var(--ink-dim);
+    margin-bottom: 28px; backdrop-filter: blur(8px);
+  }
+  .pill .live { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); animation: pulse 1.8s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+  .hero h1 {
+    font-size: clamp(52px, 9vw, 104px); line-height: 1.02; font-weight: 900; letter-spacing: -3px;
+    background: linear-gradient(100deg, #fff 0%, #c2f6ff 28%, var(--cyan) 52%, var(--purple) 78%, var(--pink) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 28px rgba(34, 211, 238, .45)) drop-shadow(0 0 60px rgba(168, 85, 247, .35));
+  }
+  .typed { min-height: 1.5em; margin-top: 22px; font-size: clamp(19px, 3vw, 28px); color: var(--ink-dim); font-weight: 500; }
+  .typed .cur { color: var(--cyan); border-right: 2px solid var(--cyan); padding-right: 2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { border-color: transparent; } }
+  .hero-cta { margin-top: 46px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    padding: 15px 30px; border-radius: 999px; font-weight: 650; font-size: 15px; cursor: pointer; border: 0;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: linear-gradient(120deg, var(--cyan), var(--purple)); color: #06121a; box-shadow: var(--glow-cyan); }
+  .btn-ghost { background: var(--glass); color: var(--ink); border: 1px solid var(--line); }
+  .scroll-ind { margin-top: 80px; color: var(--ink-dim); font-size: 13px; }
+  .scroll-ind .mouse { width: 24px; height: 38px; border: 2px solid var(--line); border-radius: 14px; margin: 0 auto 10px; position: relative; }
+  .scroll-ind .mouse::after { content:""; position:absolute; left:50%; top:8px; width:4px; height:8px; border-radius:2px; background: var(--cyan); transform: translateX(-50%); animation: wheel 1.6s infinite; }
+  @keyframes wheel { 0%{opacity:0; top:8px} 40%{opacity:1} 100%{opacity:0; top:20px} }
+
+  section { padding: 86px 0; }
+  .sec-head { text-align: center; margin-bottom: 54px; }
+  .sec-tag { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--cyan); font-weight: 700; }
+  .sec-head h2 { font-size: clamp(28px, 4.5vw, 44px); margin-top: 10px; font-weight: 800; letter-spacing: -.5px; }
+  .sec-head p { color: var(--ink-dim); margin-top: 12px; font-size: 16px; }
+
+  .card {
+    background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius);
+    backdrop-filter: blur(10px); padding: 26px;
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .card:hover { transform: translateY(-4px); border-color: rgba(34,211,238,.4); box-shadow: var(--glow-cyan); }
+
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  .preview-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 30px; align-items: center; }
+  @media (max-width: 920px) { .preview-grid { grid-template-columns: 1fr; } }
+  .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 22px; }
+  @media (max-width: 560px) { .feat-grid { grid-template-columns: 1fr; } }
+  .feat .ico { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 16px; color: #fff; }
+  .feat .ico svg { width: 26px; height: 26px; }
+  .feat.mcd .ico { color: #FFC300; }
+  .feat.lefit .ico { background: #00C06D; }
+  .feat.mcd .ico { background: #DA291C; }
+  .feat h3 { font-size: 19px; margin-bottom: 8px; }
+  .feat p.desc { color: var(--ink-dim); font-size: 14px; }
+
+  .mock { background: rgba(4,8,18,.55); border: 1px solid var(--line); border-radius: 14px; padding: 16px; font-size: 14px; }
+  .mock-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 13px; border-radius: 10px; background: rgba(255,255,255,.03); margin-bottom: 10px; }
+  .mock-row .l { display: flex; align-items: center; gap: 11px; }
+  .mock-row .av { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-size: 16px; }
+  .mock-row .t { font-weight: 600; }
+  .mock-row .s { color: var(--ink-dim); font-size: 12.5px; }
+  .badge { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .badge.ok { background: rgba(52,211,153,.16); color: var(--green); }
+  .badge.wait { background: rgba(251,191,36,.16); color: var(--amber); }
+  .av.cy { background: rgba(34,211,238,.18); }
+  .av.am { background: rgba(251,191,36,.18); }
+  .pay-bar { margin-top: 12px; display: flex; gap: 10px; }
+  .pay-bar .btn { flex: 1; padding: 11px; font-size: 13.5px; }
+  .hitl { font-size: 12px; color: var(--ink-dim); margin-top: 10px; text-align: center; }
+
+  .timeline { margin-top: 4px; }
+  .tl-item { display: flex; gap: 14px; padding: 12px 0; border-left: 2px solid var(--line); padding-left: 18px; position: relative; }
+  .tl-item::before { content:""; position:absolute; left:-7px; top:18px; width:12px; height:12px; border-radius:50%; background: var(--cyan); box-shadow: var(--glow-cyan); }
+  .tl-item .tm { font-weight: 700; color: var(--cyan); width: 54px; flex: none; }
+  .tl-item .tx { color: var(--ink-dim); font-size: 14.5px; }
+
+  /* ---------- iOS LIQUID GLASS PHONE ---------- */
+  .phone-wrap { display: flex; flex-direction: column; align-items: center; }
+  .phone-hint { margin-top: 18px; font-size: 13px; color: var(--ink-dim); }
+  .phone.ios {
+    width: min(286px, 84vw); height: auto; aspect-ratio: 286 / 580; border-radius: 46px; padding: 10px;
+    background: #0b0d14; border: 1px solid rgba(255,255,255,.15);
+    box-shadow: 0 34px 75px rgba(0,0,0,.6), 0 0 0 2px rgba(255,255,255,.05);
+    position: relative; animation: floaty 6s ease-in-out infinite;
+  }
+  .phone.ios .island {
+    position: absolute; top: 13px; left: 50%; transform: translateX(-50%);
+    width: 94px; height: 26px; background: #000; border-radius: 14px; z-index: 6;
+  }
+  .screen.ios {
+    width: 100%; height: 100%; border-radius: 38px; overflow: hidden;
+    background:
+      radial-gradient(60% 50% at 20% 0%, rgba(34, 211, 238, .18), transparent 60%),
+      radial-gradient(55% 50% at 85% 10%, rgba(168, 85, 247, .18), transparent 60%),
+      radial-gradient(80% 60% at 50% 100%, rgba(236, 72, 153, .12), transparent 50%),
+      linear-gradient(165deg, #080d1a 0%, #0d1322 50%, #120b24 100%);
+    position: relative;
+  }
+  .screen.ios::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    background: radial-gradient(60% 50% at 20% 10%, rgba(255,255,255,.30), transparent 60%);
+    animation: sheen 12s ease-in-out infinite alternate;
+  }
+  @keyframes sheen { 0%{opacity:.4; transform:translateX(-10%)} 100%{opacity:.8; transform:translateX(10%)} }
+  @keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .app-screen { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; transform: translateY(10px); transition: opacity .35s ease, transform .35s ease; pointer-events: none; z-index: 2; }
+  .app-screen.active { opacity: 1; transform: none; pointer-events: auto; }
+  .statusbar.ios {
+    display: flex; justify-content: space-between; align-items: center; padding: 14px 22px 6px; font-size: 13px; font-weight: 600; color: #fff; z-index: 3; position: relative;
+  }
+  .ios-icons { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+  .app-body { flex: 1; overflow-y: auto; padding: 8px 14px 14px; position: relative; z-index: 2; }
+  .app-screen.home .app-body { padding-top: 44px; }
+  .app-body::-webkit-scrollbar { width: 0; }
+  .app-body.center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .app-hi { font-size: 17px; font-weight: 800; margin: 4px 0 2px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .app-sub { font-size: 12px; color: rgba(255,255,255,.78); margin-bottom: 12px; }
+  .app-card.glass {
+    position: relative;
+    background: rgba(18, 28, 52, 0.55);
+    border: 1px solid rgba(34, 211, 238, 0.18);
+    backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border-radius: 18px; padding: 13px; margin-bottom: 11px; cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 8px 22px rgba(0, 0, 0, .25);
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  .app-card.glass:hover { transform: translateY(-2px); }
+  .app-card.glass.hl { border-color: rgba(34, 211, 238, .55); box-shadow: 0 0 24px rgba(34, 211, 238, .35), inset 0 1px 0 rgba(255, 255, 255, .18); }
+  .app-card .row { display: flex; align-items: center; justify-content: space-between; }
+  .app-card .ttl { font-size: 13.5px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px; }
+  .app-card .meta { font-size: 11.5px; color: rgba(255,255,255,.72); margin-top: 2px; }
+  .chip-sm { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .chip-sm.ok { background: rgba(52,211,153,.30); color: #d6fff0; }
+  .chip-sm.wait { background: rgba(251,191,36,.30); color: #fff3d6; }
+  .app-pay {
+    margin-top: 10px; width: 100%; border: 0; padding: 10px; border-radius: 12px; font-weight: 700; font-size: 13px;
+    background: linear-gradient(120deg, var(--cyan), var(--purple)); color: #06121a; cursor: pointer;
+    box-shadow: 0 4px 16px rgba(34, 211, 238, .25); animation: ctapulse 2.4s ease-in-out infinite;
+  }
+  .app-pay.ghost { background: rgba(34, 211, 238, .14); color: #fff; border: 1px solid rgba(34, 211, 238, .35); animation: none; }
+  .app-note { font-size: 10.5px; color: rgba(255,255,255,.7); text-align: center; margin-top: 6px; }
+  .app-note svg { width: 1em; height: 1em; display: inline-block; vertical-align: -0.15em; margin-right: 3px; }
+  .tabbar.ios {
+    display: flex; border-top: 1px solid rgba(120, 160, 230, .16); background: rgba(6, 9, 18, .55);
+    backdrop-filter: blur(16px); z-index: 3;
+  }
+  .tabbar.ios div { flex: 1; text-align: center; padding: 10px 0 12px; font-size: 10.5px; color: rgba(255,255,255,.65); }
+  .tabbar.ios div.on { color: #fff; font-weight: 600; }
+  .big-ok { font-size: 54px; margin-bottom: 10px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.25)); }
+  .ok-ttl { font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+  .ok-sub { font-size: 13px; color: rgba(255,255,255,.85); line-height: 1.6; padding: 0 26px; }
+  @keyframes ctapulse { 0%,100%{ box-shadow: 0 4px 16px rgba(255,255,255,.22);} 50%{ box-shadow: 0 4px 24px rgba(255,255,255,.55);} }
+
+  /* ---------- SCENARIOS ---------- */
+  .scen-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 900px) { .scen-grid { grid-template-columns: 1fr; } }
+  .scen .who { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .scen .ava { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; font-weight: 800; color: #06121a; }
+  .scen .nm { font-weight: 700; font-size: 15px; }
+  .scen .rl { font-size: 12.5px; color: var(--ink-dim); }
+  .scen .pain { font-size: 13.5px; color: var(--ink-dim); margin-bottom: 12px; }
+  .scen .pain svg { width: 1.1em; height: 1.1em; display: inline-block; vertical-align: -0.2em; margin-right: 5px; }
+  .scen .fix { font-size: 14px; border-left: 2px solid var(--cyan); padding-left: 12px; }
+  .scen .fix b { color: var(--cyan); }
+
+  /* ---------- TESTIMONIALS ---------- */
+  .tgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  @media (max-width: 980px) { .tgrid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .tgrid { grid-template-columns: 1fr; } }
+  .tcard .stars { display: flex; gap: 2px; margin-bottom: 12px; color: var(--amber); }
+  .tcard .stars svg { width: 14px; height: 14px; }
+  .tcard .quote { font-size: 14px; color: var(--ink); line-height: 1.7; }
+  .tcard .who { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+  .tcard .ava { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 800; color: #06121a; }
+  .tcard .nm { font-size: 13.5px; font-weight: 700; }
+  .tcard .rl { font-size: 11.5px; color: var(--ink-dim); }
+
+  /* ---------- SIMPLE / EASY ---------- */
+  .steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 800px) { .steps3 { grid-template-columns: 1fr; } }
+  .st3 { text-align: center; }
+  .st3 .n { width: 46px; height: 46px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 18px;
+    background: linear-gradient(135deg, var(--purple), var(--cyan)); color: #06121a; }
+  .st3 h4 { font-size: 17px; margin-bottom: 8px; }
+  .st3 p { color: var(--ink-dim); font-size: 14px; }
+  .trust { margin-top: 38px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 720px) { .trust { grid-template-columns: 1fr; } }
+  .trust .t { display: flex; gap: 14px; align-items: flex-start; padding: 18px; }
+  .trust .ti { font-size: 24px; flex: none; color: var(--cyan); }
+  .trust .ti svg { width: 24px; height: 24px; display: block; }
+  .trust .tt { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .trust .td { font-size: 13.5px; color: var(--ink-dim); }
+
+  footer { border-top: 1px solid var(--line); padding: 40px 0; text-align: center; color: var(--ink-dim); font-size: 13.5px; }
+  footer .brand { justify-content: center; margin-bottom: 12px; }
+  footer a { color: var(--cyan); text-decoration: underline; }
+  /* ===== RESPONSIVE: iPhone / iPad / Foldables ===== */
+  nav { padding-top: env(safe-area-inset-top); }
+  .hero { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  img, svg, .phone.ios, .card, .wrap { max-width: 100%; }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 0 16px; }
+    section { padding: 58px 0; }
+    .sec-head { margin-bottom: 36px; }
+    .sec-head h2 { font-size: clamp(24px, 7.5vw, 34px); }
+    .sec-head p { font-size: 14.5px; }
+    .card { padding: 20px; }
+    .btn { padding: 13px 22px; font-size: 14px; }
+    .hero { padding: 84px 0 46px; }
+    .hero h1 { font-size: clamp(40px, 13vw, 60px); letter-spacing: -1.5px; }
+    .typed { font-size: clamp(16px, 4.2vw, 20px); margin-top: 16px; }
+    .hero-cta { margin-top: 32px; gap: 12px; }
+    .hero-cta .btn { width: 100%; max-width: 300px; }
+    .scroll-ind { margin-top: 48px; }
+    .feat-grid { gap: 14px; }
+    .preview-grid { gap: 22px; }
+  }
+  @media (max-width: 400px) {
+    .hero h1 { font-size: clamp(36px, 12vw, 50px); }
+    .phone.ios { width: min(286px, 82vw); }
+    .hero-cta .btn { max-width: 100%; }
+  }
+  @media (max-width: 340px) {
+    .wrap { padding: 0 14px; }
+    .hero h1 { font-size: clamp(32px, 11vw, 44px); letter-spacing: -1px; }
+    .phone.ios { width: 88vw; }
+    .statusbar.ios { padding: 12px 16px 5px; }
+    .app-body { padding: 6px 10px 12px; }
+  }
+  @media (min-width: 768px) and (max-width: 1024px) {
+    :root { --maxw: 920px; }
+  }
+</style>
+</head>
+<body>
+
+<svg style="position:absolute; width:0; height:0; overflow:hidden;" aria-hidden="true">
+  <defs>
+    <symbol id="icon-dumbbell" viewBox="0 0 24 24"><path d="M5 10h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3" y="7" width="4" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="17" y="7" width="4" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="icon-mcdonalds" viewBox="0 0 24 24"><path d="M5 19V9a4 4 0 0 1 8 0v10M13 19V9a4 4 0 0 1 8 0v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icon-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 12h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icon-robot" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="13" r="1" fill="currentColor"/><circle cx="15" cy="13" r="1" fill="currentColor"/><path d="M12 8V5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icon-shield-check" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-utensils" viewBox="0 0 24 24"><path d="M7 4v12M7 16a2 2 0 0 0 4 0V4M17 4v8M17 12a2 2 0 0 1 0 4v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-coffee" viewBox="0 0 24 24"><path d="M18 8h1a3 3 0 0 1 0 6h-1M4 8h14v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 4h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icon-flame" viewBox="0 0 24 24"><path d="M12 22c-4 0-7-3-7-7 0-4 3-7 5-9 0 2 1 3 2 4 1-2 1-4 0-6 3 2 5 6 5 9 0 4-3 7-5 7z" fill="currentColor"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-pointer" viewBox="0 0 24 24"><path d="M14 2l7 7-7 7v-5H9a3 3 0 0 0-3 3v4H2v-4a8 8 0 0 1 8-8h4V2z" fill="currentColor"/></symbol>
+    <symbol id="icon-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="currentColor"/></symbol>
+    <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7A8.38 8.38 0 0 1 4 11.5a8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-checklist" viewBox="0 0 24 24"><path d="M9 11l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 5h14M5 12h14M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icon-code" viewBox="0 0 24 24"><path d="M8 9l-3 3 3 3M16 9l3 3-3 3M10 7l4 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-wave" viewBox="0 0 24 24"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-signal" viewBox="0 0 24 24"><path d="M4 16h3v5H4zm6-3h3v8h-3zm6-4h3v12h-3z" fill="currentColor"/></symbol>
+    <symbol id="icon-wifi" viewBox="0 0 24 24"><path d="M2 10c5-5 13-5 18 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5 14c3-3 9-3 12 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="18" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="icon-battery" viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 10h2v4h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icon-apple" viewBox="0 0 24 24"><path d="M17.3 8.1c-.4-2.1-2.6-3.5-4.7-2.5.8-1.9-.4-4.2-2.5-4.6-1.1-.2-2.2.1-3.1.8-1.8 1.4-2.1 3.9-.6 5.7.8 1 1.9 1.6 3.1 1.7-.8 1.9-2.7 3.5-4.6 3.4-1.5 0-2.8-.7-3.8-1.8-2 2.3-1.7 6.1 1.1 8.1 3.3 2.3 7.5.5 9.1-1.9 1.6 2.4 5.8 4.2 9.1 1.9 2.8-2 3.1-5.8 1.1-8.1-1 .1-1.9-.5-2.5-1.3-1.2-1.6-1.6-3.8-1.7-4.4z" fill="currentColor"/></symbol>
+    <symbol id="icon-android" viewBox="0 0 24 24"><path d="M17.6 9.5c0-.5-.4-.9-.9-.9s-.9.4-.9.9.4.9.9.9.9-.4.9-.9zm-10.3 0c0-.5-.4-.9-.9-.9s-.9.4-.9.9.4.9.9.9.9-.4.9-.9zm10.7 1.8V17c0 .9-.7 1.6-1.6 1.6h-.9V21c0 .7-.5 1.2-1.2 1.2s-1.2-.5-1.2-1.2v-2.4h-1.8V21c0 .7-.5 1.2-1.2 1.2s-1.2-.5-1.2-1.2v-2.4H8.6c-.9 0-1.6-.7-1.6-1.6v-5.7H18zm-9.3-7c.4-.8 1-1.5 1.8-1.9L9.8 2.2a.4.4 0 0 1-.1-.5.38.38 0 0 1 .5-.1l1.4 1.5c1-.5 2.1-.8 3.3-.8s2.3.3 3.3.8l1.4-1.5a.4.4 0 0 1 .5.1.4.4 0 0 1-.1.5l-1.4 1.5c.8.4 1.4 1.1 1.8 1.9H8.7z" fill="currentColor"/></symbol>
+    <symbol id="icon-harmony" viewBox="0 0 24 24"><path d="M12 3C7.5 3 3.5 6 2.5 10.5 1.5 15 4 19.5 8 21.5c.5.2 1-.1 1.2-.6.2-.5-.1-1-.6-1.2-3-1.5-5-5-4.3-8.5.7-3.5 3.9-6 7.5-6s6.8 2.5 7.5 6c.7 3.5-1.3 7-4.3 8.5-.5.2-.8.7-.6 1.2.2.5.7.8 1.2.6 4-2 6.5-6.5 5.5-11C20.5 6 16.5 3 12 3z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<nav>
+  <div class="wrap nav-inner">
+    <div class="brand"><span class="dot"></span> LifeOS</div>
+    <div class="nav-links">
+      <a href="index.html#preview">产品预览</a>
+      <a href="index.html#scenes">使用场景</a>
+      <a href="index.html#voices">用户反馈</a>
+      <a href="index.html#easy">简单好用</a>
+      <a href="about.html">关于我们</a>
+    </div>
+    <div class="nav-cta-wrap">
+      <span class="nav-cta">立即体验</span>
+      <div class="dl-card">
+        <div class="plat">
+          <svg><use href="#icon-apple"/></svg>
+          <div><div class="p-name">iOS</div><div class="p-tag">App Store 下载 · 敬请期待</div></div>
+        </div>
+        <div class="plat">
+          <svg><use href="#icon-android"/></svg>
+          <div><div class="p-name">Android</div><div class="p-tag">各大应用市场 · 敬请期待</div></div>
+        </div>
+        <div class="plat">
+          <svg><use href="#icon-harmony"/></svg>
+          <div><div class="p-name">鸿蒙系统</div><div class="p-tag">HarmonyOS 应用市场 · 敬请期待</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap">
+    <span class="pill"><span class="live"></span> MVP 已上线 · 乐刻预约 + 麦当劳点餐</span>
+    <h1>LifeOS</h1>
+    <div class="typed"><span id="typed"></span><span class="cur"></span></div>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="index.html#preview">看看它能做什么</a>
+      <a class="btn btn-ghost" href="about.html">了解我们的故事</a>
+    </div>
+    <div class="scroll-ind">
+      <div class="mouse"></div>
+      向下滚动，了解 AI 如何替你把计划变成行动
+    </div>
+  </div>
+</header>
+
+<!-- PRODUCT PREVIEW -->
+<section id="preview">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-tag">Product Preview</div>
+      <h2>产品预览</h2>
+      <p>不是「提醒你健身」的笔记软件，而是真正替你执行的 AI 健身 Agent。手机上也能轻松用。</p>
+    </div>
+
+    <div class="preview-grid">
+      <!-- left: desktop feature cards -->
+      <div class="reveal">
+        <div class="feat-grid">
+          <div class="card feat lefit">
+            <div class="ico"><svg><use href="#icon-dumbbell"/></svg></div>
+            <h3>乐刻智能预约</h3>
+            <p class="desc">连接账号后，AI 自动挑课、约课，你只管去练。</p>
+          </div>
+          <div class="card feat mcd">
+            <div class="ico"><svg><use href="#icon-mcdonalds"/></svg></div>
+            <h3>麦当劳点餐</h3>
+            <p class="desc">按预算搭配营养餐，支付由你一键确认。</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:4px;">今日 DailyPlan（AI 自动生成）</h3>
+          <p class="desc" style="color:var(--ink-dim);font-size:14px;margin-bottom:14px;">每天早晨，把健身目标与饮食计划编排成一条可执行流水线。</p>
+          <div class="timeline">
+            <div class="tl-item"><div class="tm">07:00</div><div class="tx">晨跑 5km 提醒 · 同步天气与心率区间</div></div>
+            <div class="tl-item"><div class="tm">12:30</div><div class="tx">健康午餐建议已推送 · 预算内高蛋白组合</div></div>
+            <div class="tl-item"><div class="tm">19:00</div><div class="tx">动感单车已自动预约 · 课前 1h 提醒</div></div>
+            <div class="tl-item"><div class="tm">21:00</div><div class="tx">蛋白加餐下单待确认 · 你一键支付</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- right: iOS liquid-glass phone -->
+      <div class="phone-wrap reveal">
+        <div class="phone ios">
+          <div class="island"></div>
+          <div class="screen ios">
+            <div class="statusbar ios"><span>21:30</span><span class="ios-icons"><svg width="14" height="14"><use href="#icon-signal"/></svg><svg width="14" height="14"><use href="#icon-wifi"/></svg><svg width="16" height="16"><use href="#icon-battery"/></svg></span></div>
+
+            <div class="app-screen home active" id="screen-home">
+              <div class="app-body">
+                <div class="app-hi">晚上好，Ninkoro<svg width="18" height="18" style="vertical-align:-.15em;margin-left:4px;color:#fff"><use href="#icon-wave"/></svg></div>
+                <div class="app-sub">今天还有 2 件事帮你安排好了</div>
+
+                <div class="app-card glass tap-booking">
+                  <div class="row">
+                    <div class="ttl"><svg width="18" height="18"><use href="#icon-dumbbell"/></svg>动感单车 · 19:00</div>
+                    <span class="chip-sm ok">已预约</span>
+                  </div>
+                  <div class="meta">教练 Ava · 离开始还有 1 小时 40 分</div>
+                </div>
+
+                <div class="app-card glass" id="mealCard">
+                  <div class="row">
+                    <div class="ttl"><svg width="18" height="18" style="color:#FFC300"><use href="#icon-mcdonalds"/></svg>鸡腿堡套餐</div>
+                    <span class="chip-sm wait">待支付</span>
+                  </div>
+                  <div class="meta">高蛋白 · 符合你的 ¥40 预算 · ¥38</div>
+                  <button class="app-pay" id="payBtn">确认支付 ¥38</button>
+                  <div class="app-note"><svg><use href="#icon-lock"/></svg> 支付需你本人确认，绝不自动扣款</div>
+                </div>
+
+                <div class="app-card glass">
+                  <div class="row">
+                    <div class="ttl"><svg width="18" height="18" style="color:#fff"><use href="#icon-flame"/></svg> 今日已消耗</div>
+                    <span class="chip-sm ok">520 kcal</span>
+                  </div>
+                  <div class="meta">距离本周目标还差 1,200 kcal</div>
+                </div>
+              </div>
+              <div class="tabbar ios">
+                <div class="on">首页</div>
+                <div>计划</div>
+                <div>我的</div>
+              </div>
+            </div>
+
+            <div class="app-screen paid" id="screen-paid">
+              <div class="app-body center">
+                <div class="big-ok"><svg width="54" height="54" style="color:#fff"><use href="#icon-check"/></svg></div>
+                <div class="ok-ttl">支付成功</div>
+                <div class="ok-sub">鸡腿堡套餐已下单<br>预计 30 分钟送达</div>
+                <button class="app-pay ghost" data-back>返回首页</button>
+              </div>
+            </div>
+
+            <div class="app-screen booking" id="screen-booking">
+              <div class="app-body center">
+                <div class="big-ok"><svg width="54" height="54" style="color:#fff"><use href="#icon-dumbbell"/></svg></div>
+                <div class="ok-ttl">动感单车 · 19:00</div>
+                <div class="ok-sub">已为你自动预约<br>教练 Ava · 课前 1 小时会提醒你</div>
+                <button class="app-pay ghost" data-back>返回首页</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-hint"><svg width="14" height="14" style="vertical-align:-.15em;margin-right:3px;color:var(--ink-dim)"><use href="#icon-pointer"/></svg>点「确认支付」或「已预约」体验交互</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REAL USAGE SCENARIOS -->
+<section id="scenes">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-tag">Real Scenarios</div>
+      <h2>真实使用场景</h2>
+      <p>不是功能列表，而是真实生活里，LifeOS 怎么替你跑起来。</p>
+    </div>
+    <div class="scen-grid">
+      <div class="card scen reveal">
+        <div class="who"><div class="ava" style="background:linear-gradient(135deg,var(--cyan),#0891b2)">陈</div><div><div class="nm">小陈</div><div class="rl">互联网运营 · 经常加班</div></div></div>
+        <div class="pain"><svg><use href="#icon-clock"/></svg>办了健身卡总忘去，晚上累得不想动，饮食全靠外卖随便点。</div>
+        <div class="fix"><b>LifeOS 怎么做：</b>每天按课表自动约好晚间动感单车，到点提醒；晚餐按预算点好麦当劳高蛋白套餐，他确认支付。三个月打卡 40+ 次。</div>
+      </div>
+      <div class="card scen reveal">
+        <div class="who"><div class="ava" style="background:linear-gradient(135deg,var(--pink),var(--amber))">May</div><div><div class="nm">阿 May</div><div class="rl">设计师 · 减脂新手</div></div></div>
+        <div class="pain"><svg><use href="#icon-utensils"/></svg>想减脂但根本不懂怎么吃，看菜单就纠结，容易点超标。</div>
+        <div class="fix"><b>LifeOS 怎么做：</b>按她的忌口和减脂目标生成麦当劳低卡套餐，自动下单，她只管确认。吃得对，也不费脑。</div>
+      </div>
+      <div class="card scen reveal">
+        <div class="who"><div class="ava" style="background:linear-gradient(135deg,var(--purple),var(--cyan))">L</div><div><div class="nm">Linda</div><div class="rl">全职宝妈 · 时间碎片化</div></div></div>
+        <div class="pain"><svg><use href="#icon-coffee"/></svg>带娃已经够累了，自己的运动和饮食根本顾不上安排。</div>
+        <div class="fix"><b>LifeOS 怎么做：</b>把晨练、亲子餐、晚间瑜伽全排好并推送提醒，她省心不少，终于有自己的节奏。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- USER FEEDBACK -->
+<section id="voices">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-tag">User Voices</div>
+      <h2>真实用户反馈</h2>
+      <p>他们用过后，最想说的是这些。</p>
+    </div>
+    <div class="tgrid">
+      <div class="card tcard reveal">
+        <div class="stars"><svg width="14" height="14"><use href="#icon-star"/></svg><svg width="14" height="14"><use href="#icon-star"/></svg><svg width="14" height="14"><use href="#icon-star"/></svg><svg width="14" height="14"><use href="#icon-star"/></svg><svg width="14" height="14"><use href="#icon-star"/></svg></div>
+        <div class="quote">"以前办了卡总忘去，现在 AI 帮我约好，到点就提醒，三个月打卡 40 多次，自己都惊讶。"</div>
+        <div class="who"><div class="ava" style="background:linear-gradient(135deg,var(--cyan),#0891b2)">陈</div><div><div class="nm">小陈</div><div class="rl">运营 · 北京</div></div></div>
+      </div>
+      <div class="card tcard reveal">
+        <div class="stars"><svg width="14" height="14"><use href="#icon-star"/></svg><svg width="14" height="14"><use href="#icon-star"/></svg><svg width="14" height="14"><use href="#icon-star"/></svg><svg width="14" height="14"><use href="#icon-star"/></svg><svg width="14" height="14"><use href="#icon-star"/></svg></div>
+        <div class="quote">"点餐终于不纠结了，AI 给的搭配又便宜又符合我的减脂目标，确认一下就好，太省心。"</div>
+        <div class="who"><div class="ava" style="background:linear-gradient(135deg,var(--pink),var(--amber))">May</div><div><div class="nm">阿 May</div><div class="rl">设计师 · 上海</div></div></div>
+      </div>
+      <div class="card tcard reveal">
+        <div class="stars"><svg width="14" height="14"><use href="#icon-star"/></svg><svg width="14" height="14"><use href="#icon-star"/></svg><svg width="14" height="14"><use href="#icon-star"/></svg><svg width="14" height="14"><use href="#icon-star"/></svg><svg width="14" height="14"><use href="#icon-star"/></svg></div>
+        <div class="quote">"带娃已经够累了，健身饮食还有人帮我安排，最放心的是花钱要我自己确认，不会被偷偷扣。"</div>
+        <div class="who"><div class="ava" style="background:linear-gradient(135deg,var(--purple),var(--cyan))">L</div><div><div class="nm">Linda</div><div class="rl">宝妈 · 广州</div></div></div>
+      </div>
+      <div class="card tcard reveal">
+        <div class="stars"><svg width="14" height="14"><use href="#icon-star"/></svg><svg width="14" height="14"><use href="#icon-star"/></svg><svg width="14" height="14"><use href="#icon-star"/></svg><svg width="14" height="14"><use href="#icon-star"/></svg><svg width="14" height="14"><use href="#icon-star"/></svg></div>
+        <div class="quote">"界面简单，三步就连好了。每天打开看到计划都排好，像有个私人助理在背后跑腿。"</div>
+        <div class="who"><div class="ava" style="background:linear-gradient(135deg,var(--green),var(--cyan))">鹏</div><div><div class="nm">大鹏</div><div class="rl">程序员 · 深圳</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIMPLE & EASY -->
+<section id="easy">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-tag">Simple by Design</div>
+      <h2>为什么大家都说"好用"</h2>
+      <p>你只管想变好，剩下的交给 LifeOS。复杂的事，它替你做完。</p>
+    </div>
+
+    <div class="steps3">
+      <div class="card st3 reveal">
+        <div class="n">1</div>
+        <h4>注册登录</h4>
+        <p>邮箱一键注册，几十秒进主页，不需要填任何复杂表单。</p>
+      </div>
+      <div class="card st3 reveal">
+        <div class="n">2</div>
+        <h4>连上账号</h4>
+        <p>把乐刻和麦当劳账号连一下，以后不用再手动操作。</p>
+      </div>
+      <div class="card st3 reveal">
+        <div class="n">3</div>
+        <h4>设个目标</h4>
+        <p>告诉它你想增肌还是减脂、预算多少，剩下的每天自动跑。</p>
+      </div>
+    </div>
+
+    <div class="trust">
+      <div class="card t reveal">
+        <div class="ti"><svg width="24" height="24"><use href="#icon-lock"/></svg></div>
+        <div><div class="tt">账号很安全</div><div class="td">你的账号信息全程加密保管，连我们自己都看不到明文密码。</div></div>
+      </div>
+      <div class="card t reveal">
+        <div class="ti"><svg width="24" height="24"><use href="#icon-wallet"/></svg></div>
+        <div><div class="tt">花钱你说了算</div><div class="td">所有支付都必须你本人确认，LifeOS 绝不擅自替你扣款。</div></div>
+      </div>
+      <div class="card t reveal">
+        <div class="ti"><svg width="24" height="24"><use href="#icon-robot"/></svg></div>
+        <div><div class="tt">计划自动生成</div><div class="td">每天早晨自动排出可执行计划，不用你纠结今天练什么、吃什么。</div></div>
+      </div>
+      <div class="card t reveal">
+        <div class="ti"><svg width="24" height="24"><use href="#icon-shield-check"/></svg></div>
+        <div><div class="tt">数据只属于你</div><div class="td">账号之间严格隔离，你的计划、订单、记录只有你自己看得到。</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span> LifeOS</div>
+    <div>© 2026 LifeOS · AI Fitness Execution Agent · MVP：乐刻自动预约 + 麦当劳自动点餐</div>
+    <div class="flinks" style="margin-top:12px;font-size:13px;">
+      <a href="about.html">关于我们</a> ·
+      <a href="privacy.html">隐私政策</a> ·
+      <a href="terms.html">服务条款</a> ·
+      <a href="disclaimer.html">免责声明</a>
+    </div>
+    <div style="margin-top:8px;font-size:13px;">本站为产品演示 Demo，场景与反馈均为示例 · 联系：<a href="mailto:ninkoro@agent.qq.com">ninkoro@agent.qq.com</a></div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var phrases = ["AI 健身执行 Agent", "自动预约乐刻课程", "自动点好麦当劳", "让你的健康计划真正落地"];
+    var el = document.getElementById("typed");
+    var p = 0, c = 0, deleting = false;
+    function tick() {
+      var full = phrases[p]; c += deleting ? -1 : 1;
+      el.textContent = full.slice(0, c);
+      var delay = deleting ? 45 : 95;
+      if (!deleting && c === full.length) { delay = 1600; deleting = true; }
+      else if (deleting && c === 0) { deleting = false; p = (p + 1) % phrases.length; delay = 350; }
+      setTimeout(tick, delay);
+    }
+    tick();
+  })();
+
+  (function () {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(function (n) { io.observe(n); });
+  })();
+
+  (function () {
+    function show(name) {
+      document.querySelectorAll('.app-screen').forEach(function (s) { s.classList.remove('active'); });
+      document.querySelector('.app-screen.' + name).classList.add('active');
+    }
+    document.getElementById('payBtn').addEventListener('click', function (e) { e.stopPropagation(); show('paid'); });
+    document.querySelector('.tap-booking').addEventListener('click', function () { show('booking'); });
+    document.querySelectorAll('[data-back]').forEach(function (b) { b.addEventListener('click', function () { show('home'); }); });
+
+    var cards = document.querySelectorAll('.home .app-card.glass');
+    var hi = 0;
+    setInterval(function () {
+      cards.forEach(function (c) { c.classList.remove('hl'); });
+      cards[hi % cards.length].classList.add('hl');
+      hi++;
+    }, 2200);
+  })();
+
+  /* Mouse-follow light effect */
+  (function () {
+    var root = document.documentElement;
+    var raf = null;
+    document.addEventListener('mousemove', function (e) {
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        var x = e.clientX / window.innerWidth * 100;
+        var y = e.clientY / window.innerHeight * 100;
+        root.style.setProperty('--mx', x + '%');
+        root.style.setProperty('--my', y + '%');
+        root.style.setProperty('--mx2', (100 - x * 0.8) + '%');
+        root.style.setProperty('--my2', (100 - y * 0.7) + '%');
+        raf = null;
+      });
+    });
+  })();
+</script>
+</body>
+</html>

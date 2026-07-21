@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>免责声明 — LifeOS</title>
+<style>
+  :root {
+    --bg: #060912;
+    --ink: #e8eefc;
+    --ink-dim: #9fb0d0;
+    --cyan: #22d3ee;
+    --purple: #a855f7;
+    --pink: #ec4899;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --line: rgba(120, 160, 230, 0.16);
+    --glass: rgba(18, 28, 52, 0.55);
+    --radius: 18px;
+    --maxw: 920px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    line-height: 1.8; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: -20%; z-index: -2;
+    background: radial-gradient(40% 40% at 18% 22%, rgba(34,211,238,.18), transparent 60%),
+                radial-gradient(45% 45% at 82% 18%, rgba(168,85,247,.18), transparent 60%),
+                radial-gradient(50% 50% at 50% 88%, rgba(236,72,153,.12), transparent 60%),
+                var(--bg);
+    filter: blur(8px); animation: drift 22s ease-in-out infinite alternate;
+  }
+  @keyframes drift { 0%{transform:translate3d(0,0,0) scale(1)} 100%{transform:translate3d(2%,-2%,0) scale(1.08)} }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 22px; }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  nav { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px); background: rgba(6,9,18,.55); border-bottom: 1px solid var(--line); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; color: var(--ink); }
+  .brand .dot { width: 26px; height: 26px; border-radius: 8px; background: conic-gradient(from 200deg, var(--cyan), var(--purple), var(--pink), var(--cyan)); box-shadow: 0 0 20px rgba(34,211,238,.35); }
+  .nav-links { display: flex; gap: 22px; font-size: 14px; color: var(--ink-dim); }
+  .nav-links a { color: var(--ink-dim); }
+  .nav-links a:hover { color: var(--ink); text-decoration: none; }
+  .nav-cta { padding: 9px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; background: linear-gradient(120deg, var(--cyan), var(--purple)); color: #06121a; }
+  @media (max-width: 760px) { .nav-links { display: none; } }
+
+  .banner {
+    margin: 30px auto 0; padding: 12px 18px; border-radius: 14px;
+    background: rgba(251,191,36,.10); border: 1px solid rgba(251,191,36,.35);
+    color: var(--amber); font-size: 14px; text-align: center;
+  }
+  .head { text-align: center; padding: 40px 0 10px; }
+  .head h1 { font-size: clamp(28px, 5vw, 44px); font-weight: 800; letter-spacing: -.5px; }
+  .head .meta { color: var(--ink-dim); font-size: 14px; margin-top: 10px; }
+
+  .doc h2 { font-size: 22px; font-weight: 800; margin: 42px 0 14px; padding-top: 12px; scroll-margin-top: 80px; }
+  .doc h2::before { content: ""; display: inline-block; width: 8px; height: 20px; border-radius: 4px; background: linear-gradient(180deg, var(--cyan), var(--purple)); margin-right: 12px; vertical-align: -3px; }
+  .doc h3 { font-size: 17px; font-weight: 700; margin: 22px 0 8px; color: #fff; }
+  .doc p { color: var(--ink); margin: 10px 0; font-size: 15px; }
+  .doc .dim { color: var(--ink-dim); }
+  .doc ul { margin: 10px 0 10px 22px; }
+  .doc li { margin: 7px 0; font-size: 15px; }
+  .doc strong { color: var(--cyan); font-weight: 700; }
+  .callout { background: var(--glass); border: 1px solid var(--line); border-left: 3px solid var(--amber); border-radius: 12px; padding: 14px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink-dim); }
+  .callout b { color: var(--ink); }
+
+  footer { border-top: 1px solid var(--line); padding: 32px 0; text-align: center; color: var(--ink-dim); font-size: 13px; margin-top: 50px; }
+  footer .flinks { margin: 10px 0; font-size: 13px; }
+  footer .flinks a { margin: 0 7px; }
+  /* ===== RESPONSIVE: iPhone / iPad / Foldables ===== */
+  nav { padding-top: env(safe-area-inset-top); }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 0 16px; }
+    .head h1 { font-size: clamp(24px, 7vw, 34px); }
+    .doc h2 { font-size: 20px; margin: 32px 0 12px; }
+    .doc h3 { font-size: 16px; }
+    .doc p, .doc li { font-size: 14.5px; }
+    .banner { font-size: 13px; padding: 10px 14px; }
+    .toc { padding: 18px 18px; }
+    table.tbl { font-size: 13px; }
+    table.tbl th, table.tbl td { padding: 8px 10px; }
+  }
+  @media (max-width: 340px) {
+    .wrap { padding: 0 14px; }
+    .head h1 { font-size: clamp(22px, 6.5vw, 30px); }
+  }
+  @media (min-width: 768px) and (max-width: 1024px) {
+    :root { --maxw: 860px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <div class="brand"><span class="dot"></span> LifeOS</div>
+    <div class="nav-links">
+      <a href="index.html">首页</a>
+      <a href="index.html#preview">产品预览</a>
+      <a href="about.html">关于我们</a>
+      <a href="privacy.html">隐私政策</a>
+      <a href="terms.html">服务条款</a>
+    </div>
+    <a class="nav-cta" href="index.html">返回首页</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="banner">本页面为 LifeOS 产品演示 Demo 的免责声明。产品尚未正式上线，相关内容以演示与设计说明为目的。</div>
+
+  <div class="head">
+    <h1>免责声明</h1>
+    <div class="meta">请在使用 LifeOS 前了解以下重要提示</div>
+  </div>
+
+  <div class="doc">
+    <h2>一、演示属性</h2>
+    <p>本网站（含首页、产品预览、关于我们及相关页面）为 LifeOS 的<strong>产品演示 Demo</strong>。其中展示的"使用场景""用户反馈""每日计划示例"等均为<strong>示意、示例或虚构内容</strong>，仅用于说明产品理念与交互设计，<strong>不代表真实用户、真实数据或真实服务记录</strong>。</p>
+    <div class="callout"><b>特别提示：</b>演示中的"自动预约""自动点餐"等操作在 Demo 阶段以模拟方式呈现，不代表产品已具备真实可用的第三方自动执行能力。</div>
+
+    <h2>二、AI 生成内容不构成专业建议</h2>
+    <p>LifeOS 由 AI 生成健身计划、餐食搭配与执行编排。你理解并同意：</p>
+    <ul>
+      <li>相关内容为<strong>通用性参考</strong>，<strong>不构成医疗、营养、健身或任何其他专业建议</strong>；</li>
+      <li>如你存在疾病、伤病、孕期、慢性病或特殊身体状况，请在采取任何运动或饮食调整前咨询执业医师或持证专业人士；</li>
+      <li>因参照 AI 内容导致的任何健康、身体或财产后果，由你自行评估与承担。</li>
+    </ul>
+
+    <h2>三、第三方服务免责</h2>
+    <p>本服务如接入乐刻、麦当劳及支付机构等第三方，其可用性、价格、质量、履约均由相应第三方负责，并受其各自服务条款约束。我们对第三方服务的以下情形不承担责任：</p>
+    <ul>
+      <li>第三方服务中断、变更、涨价或终止；</li>
+      <li>因第三方原因导致的预约失败、订单异常、配送延误；</li>
+      <li>第三方对其用户提供的内容与服务的合规性。</li>
+    </ul>
+
+    <h2>四、服务可用性与准确性</h2>
+    <ul>
+      <li>本服务按"现状"提供，我们<strong>不保证</strong>其持续可用、无中断、无错误或无安全缺陷；</li>
+      <li>AI 生成内容可能存在不准确、不完整或过时之处，你应结合自身判断使用；</li>
+      <li>演示阶段的数据、界面与功能均可能随时调整，不另行单独通知。</li>
+    </ul>
+
+    <h2>五、投资与商业无关</h2>
+    <p>本网站内容<strong>不构成任何投资、理财、销售或招商邀约</strong>。LifeOS 当前为产品演示，不构成对任何主体的商业承诺。</p>
+
+    <h2>六、意见反馈</h2>
+    <p>如你对本声明或网站内容有疑问、异议或修正建议，欢迎通过以下方式联系：</p>
+    <p><strong>邮箱：</strong> <a href="mailto:ninkoro@agent.qq.com">ninkoro@agent.qq.com</a></p>
+    <p class="dim">本声明与《隐私政策》《服务条款》构成整体。如本声明与上述文件冲突，以具体场景适用的文件为准。</p>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 LifeOS · AI Fitness Execution Agent</div>
+    <div class="flinks">
+      <a href="privacy.html">隐私政策</a> ·
+      <a href="terms.html">服务条款</a> ·
+      <a href="disclaimer.html">免责声明</a>
+    </div>
+    <div style="font-size:13px;">联系：<a href="mailto:ninkoro@agent.qq.com">ninkoro@agent.qq.com</a></div>
+  </div>
+</footer>
+
+</body>
+</html>
